@@ -9,6 +9,28 @@ from datetime import datetime
 
 import frappe
 from frappe import _
+from frappe.utils import getdate
+
+
+# eTIMS fields written on Sales Invoice by mtl_tims (handle_etims_success_response)
+MTL_TIMS_SALES_FIELDS = [
+	"custom_scu_id",
+	"custom_scu_invoice_number",
+	"custom_qr_code_url",
+	"custom_control_unit_date_time",
+]
+
+
+def _apply_mtl_tims_fields(row):
+	"""Fill the report's SCU columns from mtl_tims eTIMS fields when not already set."""
+	if not row.get("etr_serial_number") and row.get("custom_scu_id"):
+		row["etr_serial_number"] = row.get("custom_scu_id")
+	if not row.get("etr_invoice_number") and row.get("custom_scu_invoice_number"):
+		row["etr_invoice_number"] = row.get("custom_scu_invoice_number")
+	if not row.get("cu_link") and row.get("custom_qr_code_url"):
+		row["cu_link"] = row.get("custom_qr_code_url")
+	if not row.get("cu_invoice_date") and row.get("custom_control_unit_date_time"):
+		row["cu_invoice_date"] = getdate(row.get("custom_control_unit_date_time"))
 
 
 def execute(filters=None):
@@ -157,6 +179,11 @@ class KenyaSalesTaxReport:
 			if invoice_meta.has_field(fieldname):
 				select_fields.append(getattr(sale_invoice_doc, fieldname).as_(fieldname))
 
+		# mtl_tims eTIMS fields (custom_scu_*)
+		for fieldname in MTL_TIMS_SALES_FIELDS:
+			if invoice_meta.has_field(fieldname):
+				select_fields.append(getattr(sale_invoice_doc, fieldname).as_(fieldname))
+
 		accounting_dimension = self.filters.get("accounting_dimension")
 		if accounting_dimension:
 			dimension_field_map = {"Cost Center": "cost_center", "Project": "project"}
@@ -188,6 +215,8 @@ class KenyaSalesTaxReport:
 		sales_invoices = sales_invoice_query.run(as_dict=True)
 
 		for invoice in sales_invoices:
+			_apply_mtl_tims_fields(invoice)
+
 			if invoice.get("etims_id") and frappe.db.exists("DocType", "eTIMS Sales Ledger Entry"):
 				ledger = frappe.db.get_value(
 					"eTIMS Sales Ledger Entry",
@@ -209,8 +238,11 @@ class KenyaSalesTaxReport:
 					invoice["cu_invoice_date"] = ledger.get("invoice_date")
 
 			if invoice.get("return_against"):
-				return_fields = ["etr_invoice_number", "cu_invoice_date"]
-				if frappe.get_meta("Sales Invoice").has_field("etims_id"):
+				return_fields = [
+					f for f in ["etr_invoice_number", "cu_invoice_date", *MTL_TIMS_SALES_FIELDS]
+					if invoice_meta.has_field(f)
+				]
+				if invoice_meta.has_field("etims_id"):
 					return_fields.insert(0, "etims_id")
 				return_invoice = frappe.db.get_value(
 					"Sales Invoice",
@@ -218,6 +250,8 @@ class KenyaSalesTaxReport:
 					return_fields,
 					as_dict=True,
 				)
+				if return_invoice:
+					_apply_mtl_tims_fields(return_invoice)
 				if return_invoice:
 					if return_invoice.get("etims_id") and frappe.db.exists("DocType", "eTIMS Sales Ledger Entry"):
 						return_ledger = frappe.db.get_value(

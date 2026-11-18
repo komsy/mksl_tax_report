@@ -13,6 +13,22 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+# mtl_tims saves the full eTIMS response on Purchase Invoice; AddPurchaseV3 returns
+# {"responseData": {"invoiceNo": "81", ...}}
+MTL_TIMS_RESPONSE_FIELD = "custom_eTims_response"
+
+
+def _etims_invoice_no(raw_response):
+	"""eTIMS invoiceNo from a stored mtl_tims response, or None (e.g. V2 purchases)."""
+	if not raw_response:
+		return None
+	try:
+		response = frappe.parse_json(raw_response) or {}
+	except Exception:
+		return None
+	invoice_no = (response.get("responseData") or {}).get("invoiceNo") if isinstance(response, dict) else None
+	return str(invoice_no) if invoice_no not in (None, "") else None
+
 
 class TaxReport(ABC):
 	def __init__(self):
@@ -75,6 +91,8 @@ class TaxReport(ABC):
 				INV.bill_no.as_("supplier_invoice_no"),
 				INV.bill_date.as_("supplier_invoice_date"),
 			)
+			if frappe.get_meta(invoice_doctype).has_field(MTL_TIMS_RESPONSE_FIELD):
+				query = query.select(getattr(INV, MTL_TIMS_RESPONSE_FIELD).as_("etims_response"))
 
 		query = self._select_accounting_dimension(query, INV, invoice_doctype)
 
@@ -133,7 +151,8 @@ class TaxReport(ABC):
 					"return_against": row.get("return_against"),
 					"supplier_invoice_no": row.get("supplier_invoice_no"),
 					"supplier_invoice_date": row.get("supplier_invoice_date"),
-					"etr_invoice_number": row.get("etr_invoice_number"),
+					"etr_invoice_number": row.get("etr_invoice_number")
+					or _etims_invoice_no(row.get("etims_response")),
 					"taxable_amount": 0.0,
 					"vat_amount": 0.0,
 					"currency": self.currency,
@@ -172,14 +191,18 @@ class TaxReport(ABC):
 			INV = frappe.qb.DocType("Purchase Invoice")
 			if return_against_map:
 				query = frappe.qb.from_(INV).select(INV.name, INV.bill_date, INV.posting_date)
-				if frappe.get_meta("Purchase Invoice").has_field("etr_invoice_number"):
-					query = query.select(INV.etr_invoice_number).where(INV.etr_invoice_number.isnotnull())
+				pi_meta = frappe.get_meta("Purchase Invoice")
+				if pi_meta.has_field("etr_invoice_number"):
+					query = query.select(INV.etr_invoice_number)
+				if pi_meta.has_field(MTL_TIMS_RESPONSE_FIELD):
+					query = query.select(getattr(INV, MTL_TIMS_RESPONSE_FIELD).as_("etims_response"))
 				query = query.where(INV.name.isin(list(return_against_map.keys())))
 				data = query.run(as_dict=True)
 				for row in data:
 					return_against_map[row.name] = {
-						"original_cu_invoice_number": row.etr_invoice_number,
-						"original_cu_invoice_date": row.get("bill_date", row.get("posting_date")),
+						"original_cu_invoice_number": row.get("etr_invoice_number")
+						or _etims_invoice_no(row.get("etims_response")),
+						"original_cu_invoice_date": row.get("bill_date") or row.get("posting_date"),
 					}
 
 			if invoice_map and return_against_map:
