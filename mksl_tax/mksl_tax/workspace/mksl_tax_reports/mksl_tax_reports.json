@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"mksltaxheader\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Mksl Tax Reports</b></span>\", \"col\": 12}}, {\"id\": \"mksltaxsc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Mksl Sales Tax Report\", \"col\": 3}}, {\"id\": \"mksltaxsc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Mksl Purchase Tax Report\", \"col\": 3}}, {\"id\": \"mksltaxspacer\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"mksltaxcard\", \"type\": \"card\", \"data\": {\"card_name\": \"Tax Reports\", \"col\": 4}}]",
+ "content": "[{\"id\": \"mksltaxheader\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Mksl Tax Reports</b></span>\", \"col\": 12}}, {\"id\": \"mksltaxsc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Mksl Sales Tax Report\", \"col\": 3}}, {\"id\": \"mksltaxsc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Mksl Purchase Tax Report\", \"col\": 3}}, {\"id\": \"mksltaxsc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Mksl Withholding Tax Report\", \"col\": 3}}, {\"id\": \"mksltaxspacer\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"mksltaxcard\", \"type\": \"card\", \"data\": {\"card_name\": \"Tax Reports\", \"col\": 4}}]",
  "creation": "2026-10-26 00:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -16,7 +16,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Tax Reports",
-   "link_count": 2,
+   "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -42,9 +42,20 @@
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Mksl Withholding Tax Report",
+   "link_count": 0,
+   "link_to": "Mksl Withholding Tax Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-11-18 12:00:00.000000",
+ "modified": "2026-12-02 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mksl Tax",
  "name": "Mksl Tax Reports",
@@ -68,6 +79,13 @@
    "doc_view": "",
    "label": "Mksl Purchase Tax Report",
    "link_to": "Mksl Purchase Tax Report",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Mksl Withholding Tax Report",
+   "link_to": "Mksl Withholding Tax Report",
    "type": "Report"
   }
  ],
