@@ -277,3 +277,72 @@ add_to_apps_screen = [
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# Fixtures: customizations made in the UI, saved as files so they can be reused on another system
+# -----------------------------------------------------------------------------------------------
+# Full instructions: README.md, section "UI customizations (site fixtures)".
+#
+# Frappe auto-imports every .json in mksl_tax/fixtures/ on every site that has this app, on
+# install and on each migrate. To keep these per site, they are NOT kept there: after exporting
+# they are moved to mksl_tax/site_fixtures/<site>/, which Frappe never imports by itself, and are
+# imported only where wanted. (mksl_tax/fixtures/ is in .gitignore so a forgotten move can't
+# spread them to other servers.)
+#
+# Export (this list decides WHAT is exported):
+#     bench --site sahjanand.local export-fixtures --app mksl_tax
+#     rm -rf apps/mksl_tax/mksl_tax/site_fixtures/sahjanand
+#     mv apps/mksl_tax/mksl_tax/fixtures apps/mksl_tax/mksl_tax/site_fixtures/sahjanand
+# Import on the chosen site only:
+#     bench --site <site> import-doc apps/mksl_tax/mksl_tax/site_fixtures/sahjanand
+#     bench --site <site> clear-cache
+#
+# Filters keep out what ERPNext/HRMS created at install time (owned by "Administrator"); only
+# things made by a real user in the UI are exported. Customizations of eTims doctypes are left to
+# mtl_tims, because importing them on a site without mtl_tims would fail.
+#
+# Before importing on another system, note:
+#   - Accounts, companies, warehouses, naming series etc. that scripts and print formats refer to
+#     (e.g. "VAT - SSL") must exist there.
+#   - Server Scripts need `bench set-config -g server_script_enabled 1` on that server.
+#   - "Limit no of Users" (Server Script) is specific to this client; drop it if not wanted there.
+#   - Custom DocPerm: when a doctype has any custom permission rows, they REPLACE its standard
+#     permissions, so the full set for each doctype listed is exported. To add another doctype,
+#     add it to the list after changing its permissions in Role Permission Manager.
+
+fixtures = [
+	# Fields added to forms (Customize Form / Custom Field)
+	{"dt": "Custom Field", "filters": [["module", "is", "not set"], ["owner", "!=", "Administrator"]]},
+	# Label / hidden / mandatory / default / field order changes (Customize Form)
+	{"dt": "Property Setter", "filters": [["module", "is", "not set"], ["owner", "!=", "Administrator"]]},
+	# Form JavaScript (Client Script) and Python (Server Script)
+	{"dt": "Client Script", "filters": [["owner", "!=", "Administrator"]]},
+	{"dt": "Server Script", "filters": [["owner", "!=", "Administrator"]]},
+	# Print layouts and letter heads
+	{"dt": "Print Format", "filters": [["standard", "=", "No"], ["owner", "!=", "Administrator"]]},
+	{"dt": "Letter Head", "filters": [["name", "in", ["Company Letterhead", "Company Letterhead - Grey"]]]},
+	# Permissions changed in Role Permission Manager (all rows of each listed doctype)
+	{
+		"dt": "Custom DocPerm",
+		"filters": [
+			[
+				"parent",
+				"in",
+				[
+					"Bank",
+					"Bank Account",
+					"Bank Account Type",
+					"Customer",
+					"Purchase Invoice",
+					"Sales Taxes and Charges Template",
+				],
+			]
+		],
+	},
+	# Nothing of these exists yet; uncomment when you create some in the UI:
+	# {"dt": "Role", "filters": [["is_custom", "=", 1], ["owner", "!=", "Administrator"]]},
+	# {"dt": "Workflow", "filters": [["owner", "!=", "Administrator"]]},
+	# "Workflow State",
+	# "Workflow Action Master",
+	# {"dt": "Report", "filters": [["is_standard", "=", "No"], ["owner", "!=", "Administrator"]]},
+	# {"dt": "Notification", "filters": [["is_standard", "=", 0], ["owner", "!=", "Administrator"]]},
+]
