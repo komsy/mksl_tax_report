@@ -8,7 +8,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        files: "mksl_tax.*"
+        files: "mksl_reports.*"
         exclude: ".*json$|.*txt$|.*csv|.*md|.*svg"
       - id: check-merge-conflict
       - id: check-ast
@@ -38,11 +38,11 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
             (?x)^(
-                mksl_tax/public/dist/.*|
+                mksl_reports/public/dist/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
-                mksl_tax/templates/includes/.*|
-                mksl_tax/public/js/lib/.*
+                mksl_reports/templates/includes/.*|
+                mksl_reports/public/js/lib/.*
             )$
 
 
@@ -55,12 +55,12 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
             (?x)^(
-                mksl_tax/public/dist/.*|
+                mksl_reports/public/dist/.*|
                 cypress/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
-                mksl_tax/templates/includes/.*|
-                mksl_tax/public/js/lib/.*
+                mksl_reports/templates/includes/.*|
+                mksl_reports/public/js/lib/.*
             )$
 
 ci:

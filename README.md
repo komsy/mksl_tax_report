@@ -1,4 +1,4 @@
-### Mksl Tax
+### Mksl Reports
 
 Custom tax reporting app for Sales and Purchase VAT reports, plus a place to keep the site's UI customizations (print formats, scripts, permissions...) so they can be moved to another system.
 
@@ -9,14 +9,14 @@ You can install this app using the [bench](https://github.com/frappe/bench) CLI:
 ```bash
 cd $PATH_TO_YOUR_BENCH
 bench get-app $URL_OF_THIS_REPO --branch version-16
-bench install-app mksl_tax
+bench install-app mksl_reports
 ```
 
 Installing the app does **not** apply any site's UI customizations. Those are imported separately, see [UI customizations (site fixtures)](#ui-customizations-site-fixtures).
 
 ### Reports
 
-All three are on the **Mksl Tax Reports** workspace, for the Accounts User and Accounts Manager roles.
+All three are on the **Mksl Reports** workspace, for the Accounts User and Accounts Manager roles.
 
 | Report | What it shows |
 |---|---|
@@ -38,14 +38,14 @@ Changes made in the UI (custom fields, Customize Form changes, client and server
 #### Where the files are
 
 ```
-mksl_tax/site_fixtures/<site>/     e.g. mksl_tax/site_fixtures/sahjanand/
+mksl_reports/site_fixtures/<site>/     e.g. mksl_reports/site_fixtures/sahjanand/
 ```
 
-These files are **not** in Frappe's normal `mksl_tax/fixtures/` folder, on purpose. Frappe imports every file in `fixtures/` on **every** site that has this app, at install and on every `bench migrate`, and overwrites what is there. Keeping them in `site_fixtures/<site>/` means they're only applied where you choose. `mksl_tax/fixtures/` is in `.gitignore`, so files left there by mistake can't reach other servers.
+These files are **not** in Frappe's normal `mksl_reports/fixtures/` folder, on purpose. Frappe imports every file in `fixtures/` on **every** site that has this app, at install and on every `bench migrate`, and overwrites what is there. Keeping them in `site_fixtures/<site>/` means they're only applied where you choose. `mksl_reports/fixtures/` is in `.gitignore`, so files left there by mistake can't reach other servers.
 
 #### What is exported
 
-The `fixtures` list in `mksl_tax/hooks.py` decides what gets exported. It takes only what a user made in the UI; records that ERPNext and HRMS created at install time (owned by `Administrator`) are left out.
+The `fixtures` list in `mksl_reports/hooks.py` decides what gets exported. It takes only what a user made in the UI; records that ERPNext and HRMS created at install time (owned by `Administrator`) are left out.
 
 | Type | What it covers | Current count (sahjanand) |
 |---|---|---|
@@ -67,12 +67,12 @@ Not included:
 Run from the bench folder:
 
 ```bash
-bench --site sahjanand.local export-fixtures --app mksl_tax
-rm -rf apps/mksl_tax/mksl_tax/site_fixtures/sahjanand
-mv apps/mksl_tax/mksl_tax/fixtures apps/mksl_tax/mksl_tax/site_fixtures/sahjanand
+bench --site sahjanand.local export-fixtures --app mksl_reports
+rm -rf apps/mksl_reports/mksl_reports/site_fixtures/sahjanand
+mv apps/mksl_reports/mksl_reports/fixtures apps/mksl_reports/mksl_reports/site_fixtures/sahjanand
 ```
 
-Then commit and push the `site_fixtures/sahjanand/` folder. Always run all three commands together; never leave the files in `mksl_tax/fixtures/`.
+Then commit and push the `site_fixtures/sahjanand/` folder. Always run all three commands together; never leave the files in `mksl_reports/fixtures/`.
 
 For another client site, use its own folder name, for example `site_fixtures/clientb/`.
 
@@ -83,7 +83,7 @@ For another client site, use its own folder name, for example `site_fixtures/cli
 3. Import, then clear the cache:
 
 ```bash
-bench --site <new-site> import-doc apps/mksl_tax/mksl_tax/site_fixtures/sahjanand
+bench --site <new-site> import-doc apps/mksl_reports/mksl_reports/site_fixtures/sahjanand
 bench --site <new-site> clear-cache
 ```
 
@@ -92,7 +92,7 @@ Importing **overwrites** records with the same name on the target site. Records 
 To import only one part, give a single file:
 
 ```bash
-bench --site <new-site> import-doc apps/mksl_tax/mksl_tax/site_fixtures/sahjanand/print_format.json
+bench --site <new-site> import-doc apps/mksl_reports/mksl_reports/site_fixtures/sahjanand/print_format.json
 ```
 
 #### Before you import
@@ -121,7 +121,7 @@ The new server needs the same apps installed, on the same versions.
 This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
 
 ```bash
-cd apps/mksl_tax
+cd apps/mksl_reports
 pre-commit install
 ```
 

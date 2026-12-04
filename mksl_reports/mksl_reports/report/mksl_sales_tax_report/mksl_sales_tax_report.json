@@ -11,12 +11,12 @@
  "is_standard": "Yes",
  "modified": "2026-11-18 12:00:00.000000",
  "modified_by": "Administrator",
- "module": "Mksl Tax",
- "name": "Mksl Purchase Tax Report",
+ "module": "Mksl Reports",
+ "name": "Mksl Sales Tax Report",
  "owner": "Administrator",
  "prepared_report": 0,
- "ref_doctype": "Purchase Invoice",
- "report_name": "Mksl Purchase Tax Report",
+ "ref_doctype": "Sales Invoice",
+ "report_name": "Mksl Sales Tax Report",
  "report_type": "Script Report",
  "roles": [
   {

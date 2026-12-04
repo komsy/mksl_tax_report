@@ -7,7 +7,7 @@ def execute():
 			"name": "Mksl Sales Tax Report",
 			"ref_doctype": "Sales Invoice",
 			"report_type": "Script Report",
-			"module": "Mksl Tax",
+			"module": "Mksl Reports",
 			"report_name": "Mksl Sales Tax Report",
 			"label": "Mksl Sales Tax Report",
 		},
@@ -15,7 +15,7 @@ def execute():
 			"name": "Mksl Purchase Tax Report",
 			"ref_doctype": "Purchase Invoice",
 			"report_type": "Script Report",
-			"module": "Mksl Tax",
+			"module": "Mksl Reports",
 			"report_name": "Mksl Purchase Tax Report",
 			"label": "Mksl Purchase Tax Report",
 		},
@@ -38,14 +38,14 @@ def execute():
 		})
 		doc.insert(ignore_permissions=True) if not frappe.db.exists("Report", report["name"]) else doc.save(ignore_permissions=True)
 
-	workspace_name = "Mksl Tax Reports"
+	workspace_name = "Mksl Reports"
 	if not frappe.db.exists("Workspace", workspace_name):
 		workspace = frappe.get_doc({
 			"doctype": "Workspace",
 			"name": workspace_name,
 			"title": workspace_name,
 			"label": workspace_name,
-			"module": "Mksl Tax",
+			"module": "Mksl Reports",
 			"icon": "file",
 			"public": 1,
 			"is_hidden": 0,

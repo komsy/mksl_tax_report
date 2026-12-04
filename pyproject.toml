@@ -1,9 +1,9 @@
 [project]
-name = "mksl_tax"
+name = "mksl_reports"
 authors = [
     { name = "Mksl", email = "admin@mksl.com"}
 ]
-description = "Custom tax reporting app for Sales and Purchase VAT reports"
+description = "Custom tax and stock reports"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]

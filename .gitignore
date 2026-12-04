@@ -54,6 +54,6 @@ jspm_packages/
 # Aider AI Chat
 .aider*
 
-# Exported fixtures are moved to mksl_tax/site_fixtures/<site>/ (see README); never ship
+# Exported fixtures are moved to mksl_reports/site_fixtures/<site>/ (see README); never ship
 # them from fixtures/, where every site with this app would auto-import them
-mksl_tax/fixtures/
+mksl_reports/fixtures/
